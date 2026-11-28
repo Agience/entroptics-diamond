@@ -6,7 +6,7 @@ Ikailo John Sessford, Ikailo Inc. (ORCID 0009-0002-0150-4027)
 
 ## Abstract
 
-In four dimensions a macroscopic causal diamond of bounded size has a finite-dimensional Hilbert space, its boundary observables generate a type I factor, and its area operator obeys P A P ≤ 4πℓ²/(1−ε)² [Chandrasekaran 2026, eq. 5.21d]. The bound caps the dimension; it does not say how many dimensions a given computed state on the diamond actually occupies. This note supplies that count. From numerical states on a cut, the effective dimension is the number of singular values of the cut's correlation matrix above a derived random-matrix floor: the Tracy–Widom edge for exchangeable samples, or a null calibrated on signal-free blocks of the same region for ordered ones. The count has no cutoff, tolerance or fitted constant, and carries a stated false-alarm rate. Four further tests follow from the same read: frame removal before counting, an area-against-volume sweep, bounded composition along a chain of cuts, and gluing as matched-frame correlation.
+In four dimensions a macroscopic causal diamond of bounded size has a finite-dimensional Hilbert space, its boundary observables generate a type I factor, and its area operator obeys P A P ≤ 4πℓ²/(1−ε)² [Chandrasekaran 2026, eq. 5.21d]. The bound caps the dimension; it does not say how many dimensions a given computed state on the diamond actually occupies. This note supplies that count. From numerical states on a cut, the effective dimension is the number of singular values of the cut's correlation matrix above a derived random-matrix floor: the Tracy–Widom edge for exchangeable samples, or a null calibrated on signal-free blocks of the same region for ordered ones. The count has no cutoff, tolerance or fitted constant, and carries a stated false-alarm rate. Three further tests follow from the same read and are computed: frame removal before counting, an area-against-volume sweep, and bounded composition along a chain of cuts. A fourth, gluing as matched-frame correlation, is stated and not computed.
 
 ## 1. The question the bound leaves open
 
@@ -43,7 +43,7 @@ One sweep per model gives the scaling exponent, with its spread from the null.
 
 Bounded composition. Eq. 4.29 bounds each sum over states on a cut. For a chain of cuts, the whitened transfer operator between neighbouring cuts (canonical-correlation form) is then a contraction: every singular value lies in [0, 1]. On data, the canonical correlations of each link are read against the Jacobi-ensemble Tracy–Widom edge, the null for canonical correlations of independent blocks. The test checks two things. Every operator norm in the chain is at most 1, and the count of above-floor canonical correlations per link is the number of channels the link carries.
 
-Gluing. Two diamonds glue when their frames match on the shared corner. Numerically, take each side's above-floor subspace on the shared cut and compute the principal angles between the two subspaces. This costs one SVD of the product of two K-column bases. The glue holds when the angles clear the permutation null at the stated level. A coarser check is that the shared cut's total signal energy, measured from each side, agrees within the null's spread.
+Gluing. Two diamonds glue when their frames match on the shared corner. Numerically, take each side's above-floor subspace on the shared cut and compute the principal angles between the two subspaces. This costs one SVD of the product of two K-column bases. The glue holds when the angles clear the permutation null at the stated level. A coarser check is that the shared cut's total signal energy, measured from each side, agrees within the null's spread. Section 6 does not run this test.
 
 ## 6. Worked cases
 
@@ -51,7 +51,7 @@ Gluing. Two diamonds glue when their frames match on the shared corner. Numerica
 2. Truncated free-field diamond. A lattice scalar field restricted to a diamond, swept in size, for the area-against-volume test of section 4 and the frame-removal comparison of section 3. Computed; see section 6.1.
 3. Chain of cuts on the free-field diamond, for the contraction test of section 5. Computed; see section 6.2.
 
-Each case reports K with and without frame removal, the floor used, the false-alarm rate, and the scaling exponent with its null spread. The computations run on fixed seeds; the scripts and their outputs are in the repository [Sessford 2026d].
+The free-field sweep reports raw and framed counts and the size exponents; the chain reports canonical-correlation counts and contraction norms; the JT control reports framed counts under refinement. All run on two disjoint fixed seeds at false-alarm rate 0.05. The exponents are from one sweep per model and carry no null spread. Scripts and per-run outputs are in the repository [Sessford 2026d].
 
 ### 6.1 Free field on an interval
 
@@ -126,11 +126,11 @@ The reference is the same at both c for every row. Both seeds agree on every rea
 
 Script and per-read output: `research/experiments/jt.py`, `research/results/jt-a256.json`, `research/results/jt-a512.json`.
 
-## 7. What each side gains
+## 7. Conclusion and scope
 
-The authors gain a measurement for the finite-dimension result, usable on any numerical state, with a stated false-alarm rate and no tuned cutoff.
+This note defines a count of the detectable modes on a cut, with a stated false-alarm rate, and computes it on a free Gaussian scalar in 1+1 dimensions. Frame removal changes what the count measures. The raw count grows with interval length, as ℓ^0.89 (massless) and ℓ^0.87 (massive). The framed count of the gapped field is 2, the number of boundary points, at every length on seed 11; seed 12 reads 1 at ℓ = 256. Along a chain of cuts every link is a contraction, and the per-link count equals the exact count above the edge on 92 of 96 links, with the other four off by one. Under refinement at fixed diamond size, the massless count gains a third mode at ℓ = 512 (c = 512), while the gapped count stays at 2.
 
-The count gains an independent physical check. For the Gaussian states of section 6 the spectrum is known exactly, so a correct floor must reproduce the count detectable at the given sample size. These states are calibration targets that no data-driven setting offers.
+The Gaussian states are calibration targets. Their spectrum is known exactly, so the read is checked against the exact modes above its own detection edge at the given sample size. The computations do not simulate gravitational degrees of freedom and do not derive the finite-dimensional Hilbert space; that result is [Chandrasekaran 2026]'s, and this note supplies a way to measure it on computed states. The next steps are interacting states and the gluing test of section 5.
 
 ## References
 
@@ -138,6 +138,6 @@ The count gains an independent physical check. For the Gaussian states of sectio
 - Sessford, Ikailo John. Entroptics: reading a 2-D signal as a finite optical aperture at its own entropy-matched resolution. Ikailo Inc., 2026. v0.2.12, doi:10.5281/zenodo.21273400.
 - [2026b] Sessford, Ikailo John. The identity component of a Jacobian lens inflates the noise floor computed from it. Ikailo Inc., 2026. v0.1.4, doi:10.5281/zenodo.22293929.
 - [2026c] Sessford, Ikailo John. Inference without trained weights. Ikailo Inc., 2026. v0.1.0, doi:10.5281/zenodo.24143174.
-- [2026d] Sessford, Ikailo John. entroptics-diamond: scripts and outputs for this note. Ikailo Inc., 2026. https://github.com/Agience/entroptics-diamond.
+- [2026d] Sessford, Ikailo John. entroptics-diamond: scripts and outputs for this note. Ikailo Inc., 2026. v0.1.1, doi:10.5281/zenodo.24620298. https://github.com/Agience/entroptics-diamond.
 - Tracy, C. A. and Widom, H. On orthogonal and symplectic matrix ensembles. Comm. Math. Phys. 177 (1996) 727–754.
 - Johnstone, I. M. Multivariate analysis and Jacobi ensembles: largest eigenvalue, Tracy–Widom limits and rates of convergence. Ann. Statist. 36 (2008) 2638–2716.

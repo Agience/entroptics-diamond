@@ -1,5 +1,7 @@
 # entroptics-diamond
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24620298.svg)](https://doi.org/10.5281/zenodo.24620298)
+
 Paper: [research/PAPER.pdf](https://github.com/Agience/entroptics-diamond/blob/main/research/PAPER.pdf) (two-column; LaTeX source in [research/PAPER.tex](https://github.com/Agience/entroptics-diamond/blob/main/research/PAPER.tex), Markdown in [research/PAPER.md](https://github.com/Agience/entroptics-diamond/blob/main/research/PAPER.md)).
 
 ## The claim
@@ -44,6 +46,16 @@ python jt.py ../results/jt-a512.json 512
 
 Seeds are fixed. `jt.py` and `refs.py` import from `free_field.py`, so run them from the
 experiments directory.
+
+## Citation
+
+> Sessford, I. J. *Counting the effective dimension of finite causal diamonds against a null.*
+> 2026. [doi:10.5281/zenodo.24620298](https://doi.org/10.5281/zenodo.24620298).
+
+That is the concept DOI and it resolves to the newest deposit; each release also gets its own
+version DOI, listed on the Zenodo record.
+[`CITATION.cff`](https://github.com/Agience/entroptics-diamond/blob/main/CITATION.cff) carries the
+machine-readable form, which GitHub's "Cite this repository" reads.
 
 ## Licence
 
