@@ -1,0 +1,40 @@
+name: release
+
+# Pushing a version tag is the whole release action. This turns that tag into a GitHub release,
+# which is what the Zenodo webhook listens for.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The tag, CITATION.cff and .zenodo.json must name one version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          cite=$(grep -m1 '^version: ' CITATION.cff | awk '{print $2}')
+          zeno=$(python -c "import json;print(json.load(open('.zenodo.json'))['version'])")
+          echo "tag=$tag citation=$cite zenodo=$zeno"
+          for got in "$cite" "$zeno"; do
+            if [ "$got" != "$tag" ]; then
+              echo "::error::tag $tag does not match $got"
+              exit 1
+            fi
+          done
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "release $GITHUB_REF_NAME already exists"
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes ""
+          fi

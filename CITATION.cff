@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it."
+title: "Counting the effective dimension of finite causal diamonds against a null"
+abstract: "A bound on a macroscopic causal diamond's area (Chandrasekaran, arXiv:2611.34924) caps the dimension of its Hilbert space; it does not say how many dimensions a given computed state on the diamond occupies. From numerical states on a cut, the effective dimension is the number of singular values of the cut's correlation matrix above a derived random-matrix floor: the Tracy-Widom edge for exchangeable samples, or a null calibrated on signal-free blocks of the same region for ordered ones. The count has no cutoff, tolerance or fitted constant, and carries a stated false-alarm rate. Four further tests follow from the same read: frame removal before counting, an area-against-volume sweep, bounded composition along a chain of cuts, and gluing as matched-frame correlation. On a 1+1-dimensional lattice scalar the framed count of a gapped field is 2 for every interval length on the reported seed, the number of boundary points, while the unframed count tracks the volume; along a chain of cuts every link reads as a contraction. The repository holds the paper, the scripts and their outputs."
+type: software
+authors:
+  - given-names: Ikailo John
+    family-names: Sessford
+    affiliation: Ikailo Inc.
+    orcid: "https://orcid.org/0009-0002-0150-4027"
+repository-code: "https://github.com/Agience/entroptics-diamond"
+url: "https://agience.ai"
+license: Apache-2.0
+version: 0.1.0
+date-released: "2026-11-27"
+keywords:
+  - causal diamond
+  - effective dimension
+  - area law
+  - entanglement
+  - random matrix theory
+  - Tracy-Widom
+  - canonical correlation
+  - entroptics
+references:
+  - type: software
+    title: "Entroptics"
+    authors:
+      - given-names: Ikailo John
+        family-names: Sessford
+        affiliation: Ikailo Inc.
+    version: 0.2.12
+    doi: "10.5281/zenodo.21273400"
+    repository-code: "https://github.com/Agience/entroptics"
+    license: Apache-2.0
+  - type: article
+    title: "An algebraic quantization of gravity from the null cone"
+    authors:
+      - given-names: Venkatesa
+        family-names: Chandrasekaran
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2611.34924"

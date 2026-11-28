@@ -1,0 +1,478 @@
+% arxiv-twocolumn.latex: the shared pandoc template for a two-column arXiv-style preprint.
+% Built by build_paper.py (pandoc, then tectonic or any XeLaTeX); arxiv-twocolumn.lua is its filter.
+% Engine: XeTeX (fontspec, unicode-math). Fonts: Latin Modern text and math, DejaVu Sans Mono for code;
+% a character the current font lacks falls back to Latin Modern Math, then to DejaVu Sans.
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[letterpaper,top=0.75in,bottom=0.9in,left=0.7in,right=0.7in,columnsep=0.25in]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{lmroman10}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{lmsans10}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-oblique,BoldItalicFont=*-boldoblique]
+\setmonofont{DejaVuSansMono}[Extension=.ttf,UprightFont=*,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique,Scale=MatchLowercase]
+\setmathfont{latinmodern-math.otf}
+\newfontfamily\typesetfallbackmath{latinmodern-math.otf}
+\newfontfamily\typesetfallbacksans{DejaVuSans}[Extension=.ttf,UprightFont=*,BoldFont=*-Bold,ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique]
+% \typesetmap{"XXXX} (build_paper.py writes one for each character outside Latin-1 and Latin
+% Extended-A that the paper uses) makes the character active at the start of the document: in text it
+% comes from the current font when that has it, else from the first fallback that does; in math it
+% keeps whatever unicode-math gave it (a prime stays a prime).
+\makeatletter
+\protected\def\typesetglyph#1{%
+  \iffontchar\font#1\relax\char#1\relax
+  \else{\typesetfallbackmath\iffontchar\font#1\relax\char#1\relax\else\typesetfallbacksans\char#1\relax\fi}%
+  \fi}
+\def\typeset@math#1{%
+  \ifcsname typeset@m@#1\endcsname\csname typeset@m@#1\expandafter\endcsname\else\Uchar#1 \fi}
+\protected\def\typesetchar#1{\ifmmode\expandafter\typeset@math\else\expandafter\typesetglyph\fi{#1}}
+\def\typesetmap#1{%
+  \edef\typeset@n{\number#1}% outside \lowercase, which would lowercase the hex digits A-F
+  \begingroup\lccode`\~=\typeset@n\relax
+  \lowercase{\endgroup
+    \ifdefined~\expandafter\let\csname typeset@m@\typeset@n\endcsname~\fi
+    \edef~{\noexpand\typesetchar{\typeset@n}}}%
+  \catcode\typeset@n=13\relax}
+\makeatother
+% amssymb names that unicode-math spells differently.
+\AtBeginDocument{%
+  \providecommand{\square}{\mdlgwhtsquare}\providecommand{\Box}{\mdlgwhtsquare}%
+  \providecommand{\blacksquare}{\mdlgblksquare}\providecommand{\lozenge}{\mdlgwhtlozenge}%
+  \providecommand{\blacklozenge}{\mdlgblklozenge}}
+% Legacy two-letter font commands (\rm, \bf, \it, ...), in text and in math.
+\providecommand{\rm}{}\DeclareOldFontCommand{\rm}{\normalfont\rmfamily}{\mathrm}
+\providecommand{\bf}{}\DeclareOldFontCommand{\bf}{\normalfont\bfseries}{\mathbf}
+\providecommand{\it}{}\DeclareOldFontCommand{\it}{\normalfont\itshape}{\mathit}
+\providecommand{\sf}{}\DeclareOldFontCommand{\sf}{\normalfont\sffamily}{\mathsf}
+\providecommand{\tt}{}\DeclareOldFontCommand{\tt}{\normalfont\ttfamily}{\mathtt}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{xtab}
+\usepackage{cuted}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\captionsetup[table]{position=top}
+\usepackage{fvextra}
+\usepackage{xurl}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{footmisc}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,filecolor=MidnightBlue,
+  pdftitle={Counting the effective dimension of finite causal diamonds against a null},pdfauthor={Ikailo John Sessford},pdfcreator={pandoc + XeTeX},bookmarksnumbered=true}
+\pdfstringdefDisableCommands{\def\typesetchar#1{\Uchar#1 }}
+
+% Paragraphs: indented, no extra space, ragged bottom so columns do not stretch.
+\setlength{\parskip}{0pt}
+\raggedbottom
+\emergencystretch=1.5em
+\tolerance=1000
+\hbadness=10000
+\clubpenalty=10000
+\widowpenalty=10000
+
+% Section headings. Numbered only when the paper's own headings carry no numbers (build_paper.py decides).
+\setcounter{secnumdepth}{-\maxdimen}
+\titleformat*{\section}{\normalfont\large\bfseries\raggedright}
+\titleformat*{\subsection}{\normalfont\normalsize\bfseries\raggedright}
+\titleformat*{\subsubsection}{\normalfont\normalsize\bfseries\itshape\raggedright}
+\titleformat*{\paragraph}{\normalfont\normalsize\itshape}
+\titlespacing*{\section}{0pt}{2.0ex plus 1ex minus .2ex}{1.0ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{1.6ex plus 1ex minus .2ex}{0.6ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{1.4ex plus 1ex minus .2ex}{0.5ex plus .2ex}
+\titlespacing*{\paragraph}{0pt}{1.0ex plus .5ex}{0.6em}
+
+% Code: monospaced at the floor size, wrapped at the column edge and never scaled.
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,breaksymbolleft={},
+  xleftmargin=0.5em,frame=leftline,framerule=0.4pt,rulecolor=\color{Gray},framesep=0.5em}
+
+% Tables: small type, tight columns. Long tables break across columns (xtabular); wide ones float full width.
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\RaggedLeft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\Centering\arraybackslash}p{#1}}
+% Scaling has a floor: nothing is set smaller than \typesetfloor.
+% DERIVED: 8 pt is \footnotesize of this 10 pt class, the smallest running text the template sets
+% (tables, code), so a scaled display is never smaller than the smallest text already on the page.
+\newdimen\typesetfloor \typesetfloor=8pt
+\newsavebox{\typesetfitbox}
+\newif\iftypesetfitok
+\makeatletter
+% \typeset@try{width}{base size}: does \typesetfitbox fit in width, scaled no smaller than the floor?
+% Sets \iftypesetfitok, and logs the scale it would apply ("typeset-scale: <scale x 1000>").
+\def\typeset@try#1#2{%
+  \ifdim\wd\typesetfitbox>#1\relax
+    \edef\typeset@scale{\the\numexpr\number\dimexpr#1\relax*1000/\number\wd\typesetfitbox\relax}%
+    % the effective size, base size x scale, against the floor
+    \ifdim\dimexpr#2*\typeset@scale/1000\relax<\typesetfloor
+      \typesetfitokfalse
+    \else
+      \typesetfitoktrue\typeout{typeset-scale: \typeset@scale}%
+    \fi
+  \else
+    \typesetfitoktrue
+  \fi}
+% \typesetfit{width}{content}: the content at natural size, scaled down only when wider than width,
+% and never below the floor; content too wide even at the floor is set at the floor and overflows,
+% which the build reports ("typeset-overflow").
+\newcommand{\typesetfit}[2]{\sbox{\typesetfitbox}{#2}\typeset@place{#1}{\f@size pt}}
+\def\typeset@place#1#2{%
+  \typeset@try{#1}{#2}%
+  \iftypesetfitok
+    \ifdim\wd\typesetfitbox>#1\relax\resizebox{#1}{!}{\usebox{\typesetfitbox}}\else\usebox{\typesetfitbox}\fi
+  \else
+    \edef\typeset@floorscale{\the\numexpr\number\typesetfloor*1000/\number\dimexpr#2\relax\relax}%
+    \ifnum\typeset@floorscale<1000
+      \typeout{typeset-scale: \typeset@floorscale}%
+      \scalebox{\strip@pt\dimexpr\typeset@floorscale pt/1000\relax}{\usebox{\typesetfitbox}}%
+    \else
+      \usebox{\typesetfitbox}%
+    \fi
+    \typeout{typeset-overflow: \the\wd\typesetfitbox\space into \the\dimexpr#1\relax}%
+  \fi}
+% \typesetdisplay{math}{split}: a display equation, and the same equation broken into lines at its
+% top-level \qquad separators (empty when it has none). The first of these that fits, never below the
+% floor, is used: the equation in the column; the split form in the column; the equation across both
+% columns (a strip at this point of the text); the split form across both columns.
+\def\typeset@show{%
+  \[\ifdim\wd\typesetfitbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\typesetfitbox}}\else\usebox{\typesetfitbox}\fi\]}
+\def\typeset@strip{%
+  \typeout{typeset-strip: display}%
+  \par\begin{strip}\vspace{-\abovedisplayskip}\[\typeset@place{\textwidth}{\f@size pt}\]\vspace{-\belowdisplayskip}\end{strip}%
+  \noindent\ignorespaces}
+\long\def\typesetdisplay#1#2{%
+  \sbox{\typesetfitbox}{\(\displaystyle #1\)}%
+  \typeset@try{\linewidth}{\f@size pt}%
+  \iftypesetfitok\typeset@show\else
+    \long\def\typeset@alt{#2}%
+    \ifx\typeset@alt\@empty\typeset@strip\else
+      \sbox{\typesetfitbox}{\(\displaystyle #2\)}%
+      \typeset@try{\linewidth}{\f@size pt}%
+      \iftypesetfitok\typeset@show\else
+        \sbox{\typesetfitbox}{\(\displaystyle #1\)}%
+        \typeset@try{\textwidth}{\f@size pt}%
+        \iftypesetfitok\else\sbox{\typesetfitbox}{\(\displaystyle #2\)}\fi
+        \typeset@strip
+      \fi
+    \fi
+  \fi}
+% \typesetcolumntable{tabular}: an in-column table at natural size, in the column if it fits there
+% (tables are already at the floor size, so they are never scaled), otherwise across both columns.
+\long\def\typesetcolumntable#1{%
+  \sbox{\typesetfitbox}{\footnotesize #1}%
+  \ifdim\wd\typesetfitbox>\linewidth
+    \typeout{typeset-strip: table}%
+    \begin{strip}\centering\typeset@place{\textwidth}{\typesetfloor}\par\end{strip}%
+  \else
+    \begin{center}\usebox{\typesetfitbox}\end{center}%
+  \fi}
+\makeatother
+
+% For the build's report: how full each column is when it is made ("typeset-column: page columns
+% text floats height", lengths in sp). Float-only pages are made elsewhere and are not logged.
+\usepackage{etoolbox}
+\makeatletter
+\def\typeset@colfill{%
+  \setbox\z@\vbox{\unvcopy\@cclv}%
+  \typeout{typeset-column: \number\c@page\space\if@twocolumn 2\else 1\fi\space
+    \number\dimexpr\ht\z@+\dp\z@+\ht\footins+\dp\footins\relax\space
+    \number\dimexpr\textheight-\@colroom\relax\space\number\textheight}}
+\pretocmd{\@makecol}{\typeset@colfill}{}{\typeout{typeset-column: unavailable}}
+% A heading above the paper's section level (a part of the paper) is set as a centred divider.
+\newcounter{typesetpart}
+\newcommand{\typesetpart}[2]{\par\vspace{2.5ex plus 1ex}\stepcounter{typesetpart}%
+  \pdfbookmark[0]{#2}{typesetpart.\arabic{typesetpart}}%
+  {\centering\large\bfseries #1\par}\vspace{1.5ex plus .5ex}}
+\makeatother
+
+% Floats: allow full-width floats to take most of a page, and many to queue.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+\extrafloats{200}
+\setkeys{Gin}{width=\linewidth,height=0.8\textheight,keepaspectratio}
+
+% Pandoc helpers.
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\newcommand{\passthrough}[1]{#1}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+
+\AtBeginDocument{%
+\typesetmap{"03A3}% Σ
+\typesetmap{"03A9}% Ω
+\typesetmap{"03B1}% α
+\typesetmap{"03B5}% ε
+\typesetmap{"03BD}% ν
+\typesetmap{"03C0}% π
+\typesetmap{"03C1}% ρ
+\typesetmap{"03C3}% σ
+\typesetmap{"03C4}% τ
+\typesetmap{"03C6}% φ
+\typesetmap{"1D40}% ᵀ
+\typesetmap{"207B}% ⁻
+\typesetmap{"2081}% ₁
+\typesetmap{"2082}% ₂
+\typesetmap{"2096}% ₖ
+\typesetmap{"2113}% ℓ
+\typesetmap{"2208}% ∈
+\typesetmap{"2212}% −
+\typesetmap{"2264}% ≤
+\typesetmap{"2265}% ≥
+\typesetmap{"2295}% ⊕
+}
+
+\begin{document}
+
+% Title block across both columns, with the abstract under it when the two leave room for the body to
+% start on page 1; otherwise the abstract opens the two-column body, so no page is left near-empty.
+\makeatletter
+\newsavebox{\typesettitle}
+\newsavebox{\typesetfront}
+\setbox\typesettitle=\vbox{%
+  \hsize=\textwidth \linewidth=\textwidth \columnwidth=\textwidth
+  \begingroup\centering
+  {\LARGE\bfseries Counting the effective dimension of finite causal diamonds against a null\par}
+  \vspace{1.8ex}
+  {\normalsize Ikailo John Sessford\par}
+  \vspace{0.3ex}
+  {\small\itshape Ikailo Inc.\par}
+  {\small \href{mailto:john@ikailo.com}{\texttt{john@ikailo.com}}\quad ORCID \href{https://orcid.org/0009-0002-0150-4027}{0009-0002-0150-4027}\par}
+  \vspace{0.6ex}{\small Pre-print. November 2026.\par}
+  \endgroup
+}
+\long\def\typesetrule{\vspace{1.6ex}\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.5ex}}
+\long\def\typesetabstract{%
+In four dimensions a macroscopic causal diamond of bounded size has a finite-dimensional Hilbert space, its boundary observables generate a type I factor, and its area operator obeys P A P ≤ 4πℓ²/(1−ε)² {[}Chandrasekaran 2026, eq. 5.21d{]}. The bound caps the dimension; it does not say how many dimensions a given computed state on the diamond actually occupies. This note supplies that count. From numerical states on a cut, the effective dimension is the number of singular values of the cut's correlation matrix above a derived random-matrix floor: the Tracy--Widom edge for exchangeable samples, or a null calibrated on signal-free blocks of the same region for ordered ones. The count has no cutoff, tolerance or fitted constant, and carries a stated false-alarm rate. Four further tests follow from the same read: frame removal before counting, an area-against-volume sweep, bounded composition along a chain of cuts, and gluing as matched-frame correlation.
+}
+\setbox\typesetfront=\vbox{%
+  \hsize=\textwidth \linewidth=\textwidth \columnwidth=\textwidth
+  \unvcopy\typesettitle
+  \vspace{2ex}
+  {\centering\small\bfseries Abstract\par}
+  \vspace{0.6ex}
+  \begin{list}{}{\setlength{\leftmargin}{0.06\textwidth}\setlength{\rightmargin}{0.06\textwidth}%
+    \setlength{\listparindent}{1.2em}\setlength{\itemindent}{0pt}\setlength{\parsep}{0.5ex}\setlength{\topsep}{0pt}}
+  \small\item\relax\typesetabstract
+  \end{list}
+  \typesetrule
+}
+% CHOSEN: the title block and abstract go across both columns only if they leave ten lines of each
+% column for the body on page 1. Ten lines is about a sixth of the page: enough that page 1 reads as
+% the start of the paper, small enough that only a long abstract moves into the columns.
+\ifdim\dimexpr\ht\typesetfront+\dp\typesetfront+10\baselineskip\relax<\textheight
+  \twocolumn[\unvbox\typesetfront]
+\else
+  \twocolumn[\unvbox\typesettitle\typesetrule]
+  {\centering\small\bfseries Abstract\par}\vspace{0.6ex}
+  {\small\setlength{\parskip}{0.5ex}\noindent\typesetabstract\par}
+  \typesetrule
+\fi
+\makeatother
+
+\section{1. The question the bound leaves open}\label{1-the-question-the-bound-leaves-open}
+
+The construction in {[}Chandrasekaran 2026{]} builds the diamond's algebra from data on its null boundary, glues diamonds through the entangling product when boundary charges cancel and corner areas match, and bounds every sum over states on a cut by Cauchy--Schwarz (eq. 4.29). In four dimensions shear ties the clock reading to gravitational radiation, so a bound on the clock also restricts the radiative states. The diamond's Hilbert space is then finite-dimensional, and the area bounds the state count (section 5). In JT gravity it is not: a diamond of bounded size admits infinitely many orthogonal states with identical clock probabilities, and \(H_D \simeq L^2([0, \ell(D)], du^*) \otimes H_\phi\) (eq. 2.13c).
+
+A numerical state on a lattice or mode-truncated diamond has a spectrum with no gap between ``used'' and ``unused'' directions: small singular values come from finite sampling as much as from physics. Any cutoff placed by hand sets the answer. The count needs a floor that the data's own sampling noise determines.
+
+\section{2. The read}\label{2-the-read}
+
+Let X be an n × p matrix of samples on a cut: n draws (configurations, time slices or ensemble members) of p cut observables. After the frame removal in section 3, form the singular values \(\sigma_1 \ge \dots \ge \sigma_{\min(n,p)}\) of X.
+
+\begin{itemize}
+\tightlist
+\item
+  Exchangeable rows. Under the null of no shared structure, the largest singular value of a white n × p matrix sits at the Marchenko--Pastur edge with Tracy--Widom (TW1) fluctuations at finite size. The floor is the TW1 quantile at the chosen false-alarm rate, evaluated exactly rather than by asymptotic approximation. The noise scale is estimated from the data.
+\item
+  Ordered rows. Time series and other ordered draws are not exchangeable, and a null that re-pairs rows is then too permissive. On independent autoregressive records of 125 rows and 16 channels, the level it delivers is 0.190 at a lag-one row correlation of 0.60 and 0.757 at 0.99, against a nominal 0.05 {[}Sessford 2026c, section 6.1{]}. The floor is then calibrated on a signal-free window of the same region instead. The window is cut into blocks with the row count of the screen, and the floor is the exact rank of the screen's top mode among the blocks' top modes. This assumes no exchangeability.
+\end{itemize}
+
+The effective dimension is K = \#\{k : σₖ \textgreater{} floor\}. K is a measurement with a false-alarm rate, not a parameter. The implementation is the Entroptics library {[}Sessford 2026{]}, which provides both floors (\texttt{null\_\allowbreak{}providers.\allowbreak{}mp} and \texttt{null\_\allowbreak{}providers.\allowbreak{}self\_\allowbreak{}calibrating\_\allowbreak{}null}).
+
+\section{3. Remove the frame before counting}\label{3-remove-the-frame-before-counting}
+
+The paper dresses edge modes to a corner frame before counting them. The numerical counterpart is to remove every frame term (identity offsets, global phases, means) before computing the floor. A frame term contributes to every row at once. It shifts the whole distribution of row energies that the noise estimate reads, so it inflates the floor rather than adding one mode above it.
+
+The worked example comes from transformer weight matrices. An added αI term raised the floor by more than 2× on eight of ten models and by up to 4.8×, and the real modes between the two floors were lost {[}Sessford 2026b, abstract and section 1.2{]}. A global phase left in complex data moves the leading mode in the same way. For diamonds, the prescription is: express the cut observables in the corner frame, subtract the frame-fixed part, then count.
+
+\section{4. Area against volume}\label{4-area-against-volume}
+
+The paper's bound ties the state count to the boundary area. Sweeping K against the diamond's size tests this directly:
+
+\begin{itemize}
+\tightlist
+\item
+  K growing with the corner area is boundary scaling, as the bound predicts.
+\item
+  K growing with the enclosed volume means the bound is not saturated by the computed state, or the state is not in the regime the bound assumes.
+\item
+  Departures localize where focusing produces caustics and the boundary stops being a clean surface.
+\end{itemize}
+
+One sweep per model gives the scaling exponent, with its spread from the null.
+
+\section{5. Bounded composition and gluing}\label{5-bounded-composition-and-gluing}
+
+Bounded composition. Eq. 4.29 bounds each sum over states on a cut. For a chain of cuts, the whitened transfer operator between neighbouring cuts (canonical-correlation form) is then a contraction: every singular value lies in {[}0, 1{]}. On data, the canonical correlations of each link are read against the Jacobi-ensemble Tracy--Widom edge, the null for canonical correlations of independent blocks. The test checks two things. Every operator norm in the chain is at most 1, and the count of above-floor canonical correlations per link is the number of channels the link carries.
+
+Gluing. Two diamonds glue when their frames match on the shared corner. Numerically, take each side's above-floor subspace on the shared cut and compute the principal angles between the two subspaces. This costs one SVD of the product of two K-column bases. The glue holds when the angles clear the permutation null at the stated level. A coarser check is that the shared cut's total signal energy, measured from each side, agrees within the null's spread.
+
+\section{6. Worked cases}\label{6-worked-cases}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  JT gravity, the negative control. A bounded clock does not truncate the matter (eq. 2.13c), so at a fixed diamond the matter count must keep rising under refinement, while a gapped field must hold. Computed; see section 6.3.
+\item
+  Truncated free-field diamond. A lattice scalar field restricted to a diamond, swept in size, for the area-against-volume test of section 4 and the frame-removal comparison of section 3. Computed; see section 6.1.
+\item
+  Chain of cuts on the free-field diamond, for the contraction test of section 5. Computed; see section 6.2.
+\end{enumerate}
+
+Each case reports K with and without frame removal, the floor used, the false-alarm rate, and the scaling exponent with its null spread. The computations run on fixed seeds; the scripts and their outputs are in the repository {[}Sessford 2026d{]}.
+
+\subsection{6.1 Free field on an interval}\label{61-free-field-on-an-interval}
+
+The field is a 1+1-dimensional lattice scalar on N = 1024 sites with fixed ends, H = ½Σπ² + ½φᵀKφ, in its vacuum, \(X = \langle\phi\phi\rangle = K^{-1/2}/2\) and \(P = \langle\pi\pi\rangle = K^{1/2}/2\). The cut is a centred interval A of ℓ sites, the domain of dependence of a diamond on the time-zero slice. The symplectic eigenvalues νₖ of the restricted state are the square roots of the eigenvalues of \(P_A^{1/2} X_A P_A^{1/2}\). An unentangled state has every νₖ = ½, so the frame is I/4.
+
+Each configuration draws n = 8192 vacuum samples \(\phi_A \sim N(0, X_A)\) and reads K two ways:
+
+\begin{itemize}
+\tightlist
+\item
+  raw: \(\phi_A\) as drawn, with no frame removal;
+\item
+  framed: \(y = P_A^{1/2} \phi_A\), with covariance I/4 plus the entangled excess. The frame is then the isotropic bulk that the floor reads as noise, and K counts the entangled modes.
+\end{itemize}
+
+The read standardises each column, so it sees the correlation matrix ρ of y. The reference is the spiked-covariance detection edge on ρ at the same n and ℓ, \#\{k : ρₖ/b − 1 \textgreater{} \((\ell/n)^{1/2}\)\}, with b the median eigenvalue of ρ. Both floors were run at false-alarm rate 0.05: the closed-form TW1 edge, since the draws are independent, and the exact permutation null. They gave the same K in every one of the 48 reads. The table lists seed 11, with seed 12 (disjoint draws) where it differs.
+
+\typesetcolumntable{%
+\begin{tabular}{lllllll}
+\toprule
+m & ℓ & S (bits) & ν₁ & reference & K raw & K framed \\
+\midrule
+0 & 8 & 2.024 & 1.0979 & 3 & 1 & 1 \\
+0 & 16 & 2.257 & 1.1169 & 2 & 2 & 1 \\
+0 & 32 & 2.474 & 1.1185 & 2 & 4 & 2 \\
+0 & 64 & 2.668 & 1.1033 & 2 & 7 & 2 \\
+0 & 128 & 2.826 & 1.0715 & 2 & 12 & 2 \\
+0 & 256 & 2.918 & 1.0223 & 2 & 23 (22) & 2 \\
+0.1 & 8 & 1.075 & 0.6532 & 2 & 2 & 2 \\
+0.1 & 16 & 1.106 & 0.6311 & 2 & 4 & 2 \\
+0.1 & 32 & 1.111 & 0.6197 & 2 & 7 & 2 \\
+0.1 & 64 & 1.111 & 0.6176 & 2 & 13 (12) & 2 \\
+0.1 & 128 & 1.111 & 0.6176 & 2 & 23 & 2 \\
+0.1 & 256 & 1.111 & 0.6176 & 2 & 43 (42) & 2 (1) \\
+\bottomrule
+\end{tabular}}
+
+Without frame removal, K scales as ℓ\^{}0.89 (massless) and ℓ\^{}0.87 (massive): the count tracks the volume. With the frame removed, the massive count is 2 for every ℓ ≥ 8, which is the number of boundary points of an interval. That is the 1+1-dimensional area law, and S saturates at 1.111 bits alongside it. The massless count grows from 1 to 2 while S grows logarithmically, by 0.894 bits over a factor of 32 in ℓ. The framed count equals the reference for every ℓ ≥ 32 and never exceeds it. At massless ℓ ≤ 16 it falls below: the leading mode carries 37\% (ℓ = 8) and 22\% (ℓ = 16) of the interval's cell energy, and the floor's noise scale, the mean cell energy, includes that share, so the floor sits above the second mode. The one seed disagreement among the framed counts is at m = 0.1, ℓ = 256, where the two boundary modes are near-degenerate and \((\ell/n)^{1/2}\) is largest.
+
+Script and per-read output: \texttt{research/\allowbreak{}experiments/\allowbreak{}free\_\allowbreak{}field.\allowbreak{}py}, \texttt{research/\allowbreak{}results/\allowbreak{}free\_\allowbreak{}field.\allowbreak{}json}; reference: \texttt{research/\allowbreak{}experiments/\allowbreak{}refs.\allowbreak{}py}, \texttt{research/\allowbreak{}results/\allowbreak{}refs.\allowbreak{}json}.
+
+\subsection{6.2 Chain of cuts}\label{62-chain-of-cuts}
+
+The vacuum of section 6.1 has a Gaussian Wigner function with covariance X ⊕ P, and the quadratic Hamiltonian moves it exactly: φ(t) = cos(Ωt)φ + Ω⁻¹sin(Ωt)π, with \(\Omega = K^{1/2}\). The cuts are the interval A at times \(t_j = j\tau\), for j = 0, \ldots, 4. Link j is the pair \((\phi_A(t_j), \phi_A(t_{j+1}))\). Its whitened transfer operator \(T_j = C_{jj}^{-1/2} C_{j,j+1} C_{j+1,j+1}^{-1/2}\) has the link's canonical correlations as its singular values. The whitening is the canonical form itself, so each side's frame is removed by construction.
+
+Each configuration draws n = 8192 samples from the Wigner function. Per link it reads the sample canonical correlations against the Jacobi-ensemble Tracy--Widom edge at false-alarm rate 0.05, and compares the count with the number of exact canonical correlations (from the covariances) above the same edge. The configurations are ℓ ∈ \{16, 64\}, τ ∈ \{0.5, 2, 8\} and m ∈ \{0, 0.1\}, with four links each and two disjoint seeds: 96 links.
+
+\begin{table*}[tp]
+\centering\footnotesize
+\typesetfit{\textwidth}{%
+\begin{tabular}{lllllll}
+\toprule
+m & ℓ & τ & ρ²-edge & exact ρ₁ & exact above edge & counts per link (seed 11; seed 12) \\
+\midrule
+0 & 16 & 0.5 & 0.0083 & 0.9993 & 16 & 16 16 16 16; 16 16 16 16 \\
+0 & 16 & 2 & 0.0083 & 0.9898 & 15 & 15 15 15 15; 15 15 15 15 \\
+0 & 16 & 8 & 0.0083 & 0.9752 & 16 & 16 16 16 16; 16 16 16 16 \\
+0 & 64 & 0.5 & 0.0320 & 0.9999 & 64 & 64 64 64 64; 64 64 64 64 \\
+0 & 64 & 2 & 0.0320 & 0.9990 & 60 & 60 60 60 60; 60 60 60 60 \\
+0 & 64 & 8 & 0.0320 & 0.9975 & 58 & 58 59 57 58; 58 58 58 59 \\
+0.1 & 16 & 0.5 & 0.0083 & 0.9965 & 16 & 16 16 16 16; 16 16 16 16 \\
+0.1 & 16 & 2 & 0.0083 & 0.9778 & 15 & 15 15 15 15; 15 15 15 15 \\
+0.1 & 16 & 8 & 0.0083 & 0.9753 & 15 & 15 15 15 15; 15 15 15 15 \\
+0.1 & 64 & 0.5 & 0.0320 & 0.9985 & 64 & 64 64 64 64; 64 64 64 64 \\
+0.1 & 64 & 2 & 0.0320 & 0.9983 & 60 & 60 60 60 60; 60 59 60 60 \\
+0.1 & 64 & 8 & 0.0320 & 0.9975 & 58 & 58 58 58 58; 58 58 58 58 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Every link is a contraction: the largest sample operator norm over the 96 links is 0.99994. The per-link count equals the exact count above the edge on 92 of the 96 links, and the other four differ by one. Because the vacuum is stationary, the count is the same along the chain to within that one channel. A link carries nearly every mode of the interval: ℓ minus the count is 0 to 1 at ℓ = 16 and 0 to 6 at ℓ = 64.
+
+Script and per-link output: \texttt{research/\allowbreak{}experiments/\allowbreak{}chain.\allowbreak{}py}, \texttt{research/\allowbreak{}results/\allowbreak{}chain.\allowbreak{}json}.
+
+\subsection{6.3 JT matter under refinement}\label{63-jt-matter-under-refinement}
+
+In JT gravity \(H_D \simeq L^2([0, \ell(D)], du^*) \otimes H_\phi\) (eq. 2.13c): the clock factor is bounded by the diamond's size, and the matter factor \(H_\phi\) is the full Fock space of a massless scalar. Bounding the clock leaves the matter count unbounded. The control holds the diamond fixed and refines the lattice under it. The interval A has ℓ sites, centred in N = 8ℓ sites with fixed ends, so ℓ is the refinement in units of the diamond. The sample count is n = cℓ, which fixes the detection edge \((\ell/n)^{1/2} = c^{-1/2}\). The read is the framed read of section 6.1 with the TW1 floor at false-alarm rate 0.05, on two disjoint seeds, for the massless field (the JT matter) and for a field gapped in lattice units (m = 0.1).
+
+\begin{table*}[tp]
+\centering\footnotesize
+\typesetfit{\textwidth}{%
+\begin{tabular}{llllll}
+\toprule
+field & ℓ & S (bits) & reference & K, c = 256 & K, c = 512 \\
+\midrule
+massless & 16 & 1.828 & 2 & 2 & 2 \\
+massless & 32 & 2.160 & 2 & 2 & 2 \\
+massless & 64 & 2.493 & 2 & 2 & 2 \\
+massless & 128 & 2.826 & 2 & 2 & 2 \\
+massless & 256 & 3.159 & 2 & 2 & 2 \\
+massless & 512 & 3.492 & 3 & 2 & 3 \\
+gapped & 16--512 & 1.106--1.111 & 2 & 2 & 2 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+The reference is the same at both c for every row. Both seeds agree on every read. The massless entropy grows by 0.333 bits per doubling of ℓ, the (1/3)log₂ ℓ of a two-endpoint interval, and a third entangled mode clears the edge at ℓ = 512. At c = 512 the read counts it. At c = 256 its correlation excess, 0.076, is 0.014 above the edge, and the read misses it by the floor's margin: the noise scale is the mean cell energy, which includes the two leading modes. The gapped count is 2 at every refinement, with S saturated. The count separates the two fields under refinement, as eq. 2.13c requires.
+
+Script and per-read output: \texttt{research/\allowbreak{}experiments/\allowbreak{}jt.\allowbreak{}py}, \texttt{research/\allowbreak{}results/\allowbreak{}jt-{}\allowbreak{}a256.\allowbreak{}json}, \texttt{research/\allowbreak{}results/\allowbreak{}jt-{}\allowbreak{}a512.\allowbreak{}json}.
+
+\section{7. What each side gains}\label{7-what-each-side-gains}
+
+The authors gain a measurement for the finite-dimension result, usable on any numerical state, with a stated false-alarm rate and no tuned cutoff.
+
+The count gains an independent physical check. For the Gaussian states of section 6 the spectrum is known exactly, so a correct floor must reproduce the count detectable at the given sample size. These states are calibration targets that no data-driven setting offers.
+
+\section{References}\label{references}
+
+\begin{itemize}
+\tightlist
+\item
+  Chandrasekaran, Venkatesa. An algebraic quantization of gravity from the null cone. arXiv:2611.34924 (2026).
+\item
+  Sessford, Ikailo John. Entroptics: reading a 2-D signal as a finite optical aperture at its own entropy-matched resolution. Ikailo Inc., 2026. v0.2.12, doi:\allowbreak{}10.\allowbreak{}5281/\allowbreak{}zenodo.\allowbreak{}21273400\allowbreak{}.
+\item
+  {[}2026b{]} Sessford, Ikailo John. The identity component of a Jacobian lens inflates the noise floor computed from it. Ikailo Inc., 2026. v0.1.4, doi:\allowbreak{}10.\allowbreak{}5281/\allowbreak{}zenodo.\allowbreak{}22293929\allowbreak{}.
+\item
+  {[}2026c{]} Sessford, Ikailo John. Inference without trained weights. Ikailo Inc., 2026. v0.1.0, doi:\allowbreak{}10.\allowbreak{}5281/\allowbreak{}zenodo.\allowbreak{}24143174\allowbreak{}.
+\item
+  {[}2026d{]} Sessford, Ikailo John. entroptics-diamond: scripts and outputs for this note. Ikailo Inc., 2026. \href{https://github.com/Agience/entroptics-diamond}{https:\allowbreak{}/\allowbreak{}/\allowbreak{}github.\allowbreak{}com/\allowbreak{}Agience/\allowbreak{}entropti\allowbreak{}cs-\allowbreak{}diamond}.
+\item
+  Tracy, C. A. and Widom, H. On orthogonal and symplectic matrix ensembles. Comm. Math. Phys. 177 (1996) 727--754.
+\item
+  Johnstone, I. M. Multivariate analysis and Jacobi ensembles: largest eigenvalue, Tracy--Widom limits and rates of convergence. Ann. Statist. 36 (2008) 2638--2716.
+\end{itemize}
+
+\end{document}

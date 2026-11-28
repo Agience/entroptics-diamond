@@ -1,0 +1,42 @@
+{
+  "title": "Counting the effective dimension of finite causal diamonds against a null",
+  "description": "A bound on a macroscopic causal diamond's area (Chandrasekaran, arXiv:2611.34924) caps the dimension of its Hilbert space; it does not say how many dimensions a given computed state on the diamond occupies. From numerical states on a cut, the effective dimension is the number of singular values of the cut's correlation matrix above a derived random-matrix floor: the Tracy-Widom edge for exchangeable samples, or a null calibrated on signal-free blocks of the same region for ordered ones. The count has no cutoff, tolerance or fitted constant, and carries a stated false-alarm rate. Four further tests follow from the same read: frame removal before counting, an area-against-volume sweep, bounded composition along a chain of cuts, and gluing as matched-frame correlation. On a 1+1-dimensional lattice scalar the framed count of a gapped field is 2 for every interval length on the reported seed, the number of boundary points, while the unframed count tracks the volume; along a chain of cuts every link reads as a contraction. Includes the paper, the scripts and their outputs.",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Sessford, Ikailo John",
+      "affiliation": "Ikailo Inc.",
+      "orcid": "0009-0002-0150-4027"
+    }
+  ],
+  "keywords": [
+    "causal diamond",
+    "effective dimension",
+    "area law",
+    "entanglement",
+    "random matrix theory",
+    "Tracy-Widom",
+    "canonical correlation",
+    "entroptics"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Agience/entroptics-diamond",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.21273400",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "arXiv:2611.34924",
+      "relation": "references",
+      "scheme": "arxiv"
+    }
+  ],
+  "version": "0.1.0"
+}
