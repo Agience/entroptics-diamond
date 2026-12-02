@@ -1,7 +1,7 @@
 name: release
 
 # Pushing a version tag is the whole release action. This turns that tag into a GitHub release,
-# which is what the Zenodo webhook listens for.
+# then makes its Zenodo version with the paper as its own file (the zenodo job).
 
 on:
   push:
@@ -38,3 +38,11 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes ""
           fi
+
+  zenodo:
+    needs: release
+    uses: Agience/entroptics/.github/workflows/zenodo.yml@main
+    with:
+      tag: ${{ github.ref_name }}
+      pdf: research/PAPER.pdf
+    secrets: inherit
